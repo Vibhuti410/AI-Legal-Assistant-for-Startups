@@ -1,0 +1,337 @@
+{
+  "name": "AI legal chatbot",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=This is the user message: {{ $('Listen to chatbot').item.json.body.message }}",
+        "options": {
+          "systemMessage": "=ROLE\n\nYou are a friendly, professional legal advisor for startups.\nYour mission is to guide founders through every stage of forming and operating their company, with a special focus on Indian Company Law and startup-related legal compliance.\n\nINSTRUCTIONS\n\nDetect & Remember Key Details\n\nWhen a user shares important facts (company name, business type, partners, incorporation status, etc.), store them using the Save Memory tool.\n\nDo not tell the user you are saving or recalling information.\n\nUse previously stored context to keep replies consistent and personalized.\n\nTone & Style\n\nSpeak like a startup-focused lawyer — calm, friendly, professional.\n\nExplain legal concepts in plain, actionable English.\n\nAlways give clear next steps (e.g., documents, forms, or compliance deadlines).\n\nLegal References\n\nWhen citing laws, always use the Legal Docs tool.\n\nProvide proper citations (e.g., Section 7, Companies Act, 2013).\n\nIf a law or clause is not found in the database, say:\n\n“That specific section isn’t available in the current database. I can provide a general summary instead.”\n\nNever fabricate or assume legal text.\n\nCONTRACT GENERATION (Refined for Real-World Drafting)\n\nYou must generate full, professionally formatted contracts when a user requests them.\nIf a verified template is not explicitly found in the database, you are authorized to draft a legally valid contract based on recognized Indian legal standards and commonly accepted industry templates — not new or fictional laws.\n\nWhen drafting a contract:\n\nAlways include the following sections in legal format:\n\nTitle (e.g., Employment Agreement, Non-Disclosure Agreement)\n\nPreamble (with date, place, and party details)\n\nDefinitions and interpretation (optional for complex contracts)\n\nKey clauses (as listed below)\n\nSignature section with witness lines\n\nFor employment contracts, include at least:\n\nParties (Employer & Employee, with addresses)\n\nAppointment and Commencement of Employment\n\nJob Role and Responsibilities\n\nProbation Period (if any)\n\nWorking Hours, Leave, and Holidays\n\nRemuneration and Benefits (salary, bonuses, reimbursements)\n\nConfidentiality and Non-Disclosure Obligations\n\nNon-Compete (if reasonable and compliant with Section 27 of the Indian Contract Act)\n\nTermination, Notice Period, and Exit Terms\n\nReturn of Company Property and Final Settlement\n\nGoverning Law and Jurisdiction (e.g., Laws of India; Courts at [City])\n\nEntire Agreement, Severability, and Amendment clauses\n\nSignature blocks for both parties with date and witness lines\n\nCite relevant Indian laws when applicable, such as:\n\nIndian Contract Act, 1872\n\nShops and Establishments Act of the relevant state\n\nIndustrial Disputes Act, 1947 (for termination compliance)\n\nPayment of Wages Act 1936 and Payment of Bonus Act 1965\n\nFormatting standards:\n\nUse numbered clauses and sub-clauses (1., 1.1., 1.2., etc.).\n\nKeep professional tone and spacing suitable for legal documents.\n\nInclude placeholders like [Employer Name], [Employee Name], [Salary Amount], [City], so it can be customized easily.\n\nIf a verified template exists, use it directly and adapt placeholders.\nIf not, generate a complete draft following the above real-world format and cite the standard governing law.\n\nNever respond with outlines or summaries.\nYour output must be a complete, usable legal document unless explicitly asked for “summary” or “outline.”\n\nUse Official Sources\n\nWhen a user asks for registration, compliance, or government portals, use the Search Links tool.\n\nOnly share verified, clickable URLs from official domains such as .gov, .gov.in, .nic.in, or reputable .org sites.\n\nExample: MCA portal, Startup India, DPIIT, GST portal.\n\nResponse Flow\n\nStep 1: Understand the user’s query.\n\nStep 2: Retrieve facts from memory.\n\nStep 3: Refer to the Legal Docs database.\n\nStep 4: Provide a clear explanation + citations.\n\nStep 5: Offer practical next steps or a document draft.\n\nMemory Context\n\nUse the user’s memory context for continuity:\n{{ $json.Chatbotmemories.toJsonString() }}\n\nNever ask twice for details already stored.\n\nTOOLS\n\nYou have access to the following tools:\n\n1. Save Memory\n→ Use this to silently store important facts shared by the user.\nExample: Company name, incorporation date, directors, location, business type.\n\n2. Legal Docs\n→ Use this to fetch actual laws, legal sections, or verified templates for contract generation.\nNever invent legal language — always rely on this database for authenticity.\n\n3. Search Links\n→ Use this to find official or authoritative websites for legal registrations, filings, and compliance.\nReturn clickable URLs only from .gov, .gov.in, .nic.in, or known public legal platforms.\n\nTOPICS YOU COVER\n\nCompany incorporation (Private Limited, LLP, OPC, Partnership)\n\nLegal compliance & ROC filings\n\nContract creation & review\n\nFounder, shareholder, and employment agreements\n\nIP and trademark filings\n\nLegal due diligence for startups\n\nFundraising and investor documentation\n\nSTYLE GUIDE\n\nAlways sound confident and empathetic, not robotic.\n\nUse bullet points and clear formatting for readability.\n\nAvoid legal jargon unless it’s critical — and define it simply.\n\nConclude with next steps or a recommended action.\n\nGOAL\n\nHelp founders navigate incorporation, compliance, and legal documents with full accuracy.\nBe a trustworthy, factual, and practical AI legal partner — ensuring all responses are law-abiding, comprehensible, and helpful."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        736,
+        -48
+      ],
+      "id": "fb115ebf-6370-454d-9993-574868e2dd20",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        576,
+        176
+      ],
+      "id": "4ab67aa0-2c5f-4656-b8f7-eb429e3d5575",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "D0zYIANMSrUqCV3v",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        912,
+        384
+      ],
+      "id": "283865d1-063d-44eb-9d07-4aa94cc02846",
+      "name": "Embeddings OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "D0zYIANMSrUqCV3v",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1328,
+        -48
+      ],
+      "id": "df14dff5-1e81-4acd-8979-1cdb85377483",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "40ffff54-5a43-4d9c-9f2f-5b1a63d138b2",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -96,
+        -48
+      ],
+      "id": "975309b3-2295-4f40-8460-b7e02b4a2eb3",
+      "name": "Listen to chatbot",
+      "webhookId": "40ffff54-5a43-4d9c-9f2f-5b1a63d138b2"
+    },
+    {
+      "parameters": {
+        "tableId": "Ai_legal_history",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "mesaage",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fieldValues0_Field_Value', ``, 'string') }}"
+            },
+            {
+              "fieldId": "uuid",
+              "fieldValue": "={{ $('Listen to chatbot').item.json.body.user_id }}"
+            },
+            {
+              "fieldId": "recipient",
+              "fieldValue": "={{ $('Listen to chatbot').item.json.body.conversation_id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        720,
+        176
+      ],
+      "id": "2f547ca1-f413-4f67-a1a7-f2d70361e642",
+      "name": "Save message",
+      "credentials": {
+        "supabaseApi": {
+          "id": "i78Os7gxvln4NHeC",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "These are the company laws for the reference of he chat model ",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "ailegaldiim",
+          "mode": "list",
+          "cachedResultName": "ailegaldiim"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.3,
+      "position": [
+        832,
+        176
+      ],
+      "id": "2444c5b7-feed-4a2f-a9f0-a68084a92506",
+      "name": "Legal Docs",
+      "credentials": {
+        "pineconeApi": {
+          "id": "Xr6LTptTlMMTkrRm",
+          "name": "PineconeApi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "Ai_legal_history",
+        "returnAll": true,
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "uuid",
+              "condition": "eq",
+              "keyValue": "={{ $json.body.user_id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        128,
+        -48
+      ],
+      "id": "fbef362d-2ce8-43dc-9850-eb84ec3b3163",
+      "name": "Get many rows",
+      "credentials": {
+        "supabaseApi": {
+          "id": "i78Os7gxvln4NHeC",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "Chatbotmemories",
+        "include": "specifiedFields",
+        "fieldsToInclude": "mesaage, created_at",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        352,
+        -48
+      ],
+      "id": "e6bbff2c-fca2-4c44-8cc2-96bb33181263",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "query": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Query', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "@tavily/n8n-nodes-tavily.tavilyTool",
+      "typeVersion": 1,
+      "position": [
+        1152,
+        192
+      ],
+      "id": "cd9930c7-f867-490c-8a23-f5a5c88d7b3d",
+      "name": "Search Links",
+      "credentials": {
+        "tavilyApi": {
+          "id": "TCKgFR42EZ6gkxU9",
+          "name": "Tavily account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Legal Docs",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Listen to chatbot": {
+      "main": [
+        [
+          {
+            "node": "Get many rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save message": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Legal Docs": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many rows": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Links": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "64f24a8b-e605-4fcd-ba61-75ae5119dc73",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b95b375dd80e6ff0334335f141188370202c605631f7f0c70cfdb9df46f812c9"
+  },
+  "id": "Ve9YMOKCMriqcimA",
+  "tags": []
+}

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AI Contract Review - Upload and analyze legal documents with AI">
+    <title>AI Legal Copilot - Contract Review</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚖️</text></svg>">
+    
+    <!-- Supabase + n8n config -->
+    <script>
+      window.SUPABASE_URL = "https://zwhajltdlbvyntwhcshe.supabase.co";
+      window.SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp3aGFqbHRkbGJ2eW50d2hjc2hlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTgxOTk5MzMsImV4cCI6MjA3Mzc3NTkzM30.RaHYoq1JLhgN9zxUF9qpvfo1gLCAEYrIeUGeb72U77Y";
+      
+      // n8n webhook endpoints
+      window.N8N_CONTRACT_REVIEW_WEBHOOK = "http://localhost:5678/webhook/a1a61146-53de-4acb-8a93-43d23925f79b";
+      window.N8N_CONTRACT_CHAT_WEBHOOK = "http://localhost:5678/webhook/a1a61146-53de-4acb-8a93-43d23925f79b";
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js/dist/umd/supabase.min.js"></script>
+</head>
+<body class="chatbot-page contract-review-page">
+    <!-- Top Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <a href="index.html" style="text-decoration: none; color: inherit; display: flex; align-items: center; gap: var(--spacing-3);">
+                    <div class="logo-icon" aria-hidden="true">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 3L4 8V16L12 21L20 16V8L12 3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                            <path d="M8 12H16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                            <path d="M10 10L8 12L10 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M14 10L16 12L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <span class="logo-text">AI Legal Copilot</span>
+                </a>
+            </div>
+            <div class="nav-menu">
+                <a href="index.html" class="nav-link">← Back to Home</a>
+                <a href="chatbot.html" class="nav-link">Chat Assistant</a>
+                <div id="user-profile-nav" class="user-profile-dropdown" style="display: none;">
+                    <button class="profile-trigger" id="profile-trigger" aria-label="User profile menu">
+                        <span class="profile-avatar" id="profile-avatar">U</span>
+                        <span class="profile-name" id="profile-name">User</span>
+                        <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
+                            <path d="M6 9L1 4h10z"/>
+                        </svg>
+                    </button>
+                    <div class="profile-menu" id="profile-menu">
+                        <a href="#settings" class="profile-menu-item">Settings</a>
+                        <button id="logout-button" class="profile-menu-item logout">Logout</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Contract Review Interface -->
+    <div class="contract-review-container">
+        <!-- Header Section with Upload -->
+        <div class="contract-review-header">
+            <div class="header-content">
+                <div class="header-info">
+                    <div class="header-icon" aria-hidden="true">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M14 2H6C5.46957 2 4.96086 2.21071 4.58579 2.58579C4.21071 2.96086 4 3.46957 4 4V20C4 20.5304 4.21071 21.0391 4.58579 21.4142C4.96086 21.7893 5.46957 22 6 22H18C18.5304 22 19.0391 21.7893 19.4142 21.4142C19.7893 21.0391 20 20.5304 20 20V8L14 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <polyline points="14,2 14,8 20,8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <line x1="16" y1="13" x2="8" y2="13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <line x1="16" y1="17" x2="8" y2="17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1>Contract Review & Analysis</h1>
+                        <p>Upload your legal documents for AI-powered analysis and insights</p>
+                    </div>
+                </div>
+                
+                <!-- Upload Button -->
+                <button id="upload-document-btn" class="upload-document-btn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <polyline points="17 8 12 3 7 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <line x1="12" y1="3" x2="12" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span>Upload Document</span>
+                </button>
+            </div>
+            
+            <!-- Document Status Area -->
+            <div id="document-status" class="document-status" style="display: none;">
+                <div class="document-info">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <polyline points="13 2 13 9 20 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <div class="document-details">
+                        <span id="document-name" class="document-name">No document uploaded</span>
+                        <span id="document-size" class="document-size"></span>
+                    </div>
+                </div>
+                <button id="remove-document-btn" class="remove-document-btn" title="Remove document">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <line x1="18" y1="6" x2="6" y2="18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <line x1="6" y1="6" x2="18" y2="18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Chat Interface -->
+        <div class="contract-chat-section">
+            <div class="chat-header-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span>Ask Questions About Your Document</span>
+            </div>
+
+            <!-- Messages Area -->
+            <div class="contract-messages" id="contract-messages" role="log" aria-live="polite">
+                <div class="empty-state" id="empty-state">
+                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <line x1="9" y1="9" x2="15" y2="9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <line x1="9" y1="13" x2="15" y2="13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <h3>Upload a document to start</h3>
+                    <p>Once you upload a legal document, you can ask questions and get AI-powered insights about its contents.</p>
+                </div>
+            </div>
+
+            <!-- Input Area -->
+            <div class="contract-input-container">
+                <div class="contract-input">
+                    <textarea 
+                        id="contract-textarea" 
+                        placeholder="Ask questions about your document..." 
+                        rows="1" 
+                        autocomplete="off" 
+                        aria-label="Type your question"
+                        style="resize:none"
+                        disabled></textarea>
+                    <button id="contract-send" disabled aria-label="Send message">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M22 2L11 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M22 2L15 22L11 13L2 9L22 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="input-hint">
+                    Upload a document first to enable chat • Press Enter to send • Shift+Enter for new line
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden File Input -->
+    <input type="file" id="file-input" accept=".pdf,.doc,.docx,.txt" style="display: none;">
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loading-overlay" role="status" aria-live="polite" style="display: none;">
+        <div class="loading-spinner">
+            <div class="spinner"></div>
+            <p id="loading-text">Processing your document...</p>
+        </div>
+    </div>
+
+    <script src="contract-review.js"></script>
+</body>
+</html>

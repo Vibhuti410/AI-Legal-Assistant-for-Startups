@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="AI-powered legal advisory platform for startups. Get expert legal guidance with cutting-edge artificial intelligence technology.">
+    <meta name="keywords"
+        content="AI legal advisor, startup legal advice, artificial intelligence law, legal tech, startup lawyer">
+    <meta name="author" content="AI Legal Copilot">
+    <meta property="og:title" content="AI Legal Copilot - Smart Legal Advice for Startups">
+    <meta property="og:description"
+        content="Revolutionary AI-powered legal advisory platform designed specifically for startups and entrepreneurs.">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
+    <title>AI Legal Copilot - Smart Legal Advice for Startups</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚖️</text></svg>">
+
+    <!-- Supabase config -->
+    <script>
+        window.SUPABASE_URL = "https://zwhajltdlbvyntwhcshe.supabase.co";
+        window.SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp3aGFqbHRkbGJ2eW50d2hjc2hlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTgxOTk5MzMsImV4cCI6MjA3Mzc3NTkzM30.RaHYoq1JLhgN9zxUF9qpvfo1gLCAEYrIeUGeb72U77Y";
+        window.N8N_WEBHOOK = "http://localhost:5678/webhook/40ffff54-5a43-4d9c-9f2f-5b1a63d138b2";
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js/dist/umd/supabase.min.js"></script>
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <div class="logo-icon" aria-hidden="true">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 3L4 8V16L12 21L20 16V8L12 3Z" stroke="currentColor" stroke-width="1.5"
+                            stroke-linejoin="round" />
+                        <path d="M8 12H16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                        <path d="M10 10L8 12L10 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                        <path d="M14 10L16 12L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                    </svg>
+                </div>
+                <span class="logo-text">AI Legal Copilot</span>
+            </div>
+            <div class="nav-menu" id="nav-menu">
+                <a href="#home" class="nav-link">Home</a>
+                <a href="#about" class="nav-link">About</a>
+                <a href="#services" class="nav-link">Services</a>
+                <a href="#contact" class="nav-link">Contact</a>
+                <a href="auth.html" class="nav-cta" id="auth-nav-button">Login / Signup</a>
+                <!-- Profile dropdown will be shown here when logged in -->
+                <div id="user-profile-nav" class="user-profile-dropdown" style="display: none;">
+                    <button class="profile-trigger" id="profile-trigger">
+                        <span class="profile-avatar" id="profile-avatar">U</span>
+                        <span class="profile-name" id="profile-name">User</span>
+                        <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
+                            <path d="M6 9L1 4h10z" />
+                        </svg>
+                    </button>
+                    <div class="profile-menu" id="profile-menu">
+                        <a href="#settings" class="profile-menu-item">Settings</a>
+                        <button id="logout-button" class="profile-menu-item logout">Logout</button>
+                    </div>
+                </div>
+            </div>
+            <div class="nav-toggle" id="nav-toggle">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="hero-background">
+            <div class="circuit-lines"></div>
+            <div class="legal-documents"></div>
+            <div class="neural-network"></div>
+            <div class="scales-justice"></div>
+        </div>
+        <div class="hero-content">
+            <h1 class="hero-title">
+                AI-Powered Legal Advisory for Startups
+            </h1>
+            <p class="hero-description">
+                Get instant, intelligent legal guidance tailored for your startup.
+                Our AI-powered platform combines legal expertise with cutting-edge technology
+                to help you navigate complex legal challenges with confidence.
+            </p>
+            <div class="hero-buttons">
+                <a href="chatbot.html" class="cta-button" id="start-chat-hero">
+                    <span class="button-text">Start Chatting</span>
+                    <div class="button-icon" aria-hidden="true">→</div>
+                </a>
+                <a href="contract-review.html" class="cta-button secondary" id="contract-reviewer">
+                    <span class="button-text">Contract Reviewer</span>
+                    <div class="button-icon" aria-hidden="true">DOC</div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="about">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Revolutionizing Legal Advisory</h2>
+                <p class="section-description">
+                    We combine artificial intelligence with legal expertise to provide
+                    startups with instant, accurate, and cost-effective legal guidance.
+                </p>
+            </div>
+            <div class="about-grid">
+                <div class="about-card">
+                    <div class="card-icon">AI</div>
+                    <h3 class="card-title">AI-Powered</h3>
+                    <p class="card-description">
+                        Advanced machine learning algorithms trained on vast legal databases
+                        to provide accurate and up-to-date legal advice.
+                    </p>
+                </div>
+                <div class="about-card">
+                    <div class="card-icon">FAST</div>
+                    <h3 class="card-title">Instant Response</h3>
+                    <p class="card-description">
+                        Get immediate answers to your legal questions without waiting
+                        for appointments or paying expensive consultation fees.
+                    </p>
+                </div>
+                <div class="about-card">
+                    <div class="card-icon">FOCUS</div>
+                    <h3 class="card-title">Startup-Focused</h3>
+                    <p class="card-description">
+                        Specialized knowledge in startup law, from incorporation to
+                        funding rounds and intellectual property protection.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section id="services" class="services">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Our Services</h2>
+                <p class="section-description">
+                    Comprehensive legal solutions designed specifically for startups and entrepreneurs.
+                </p>
+            </div>
+            <div class="services-grid">
+                <div class="service-card">
+                    <div class="service-icon">Entity</div>
+                    <h3 class="service-title">Business Formation</h3>
+                    <p class="service-description">
+                        Entity selection, incorporation, and business structure guidance.
+                    </p>
+                    <ul class="service-features">
+                        <li>LLC vs Corporation</li>
+                        <li>State selection</li>
+                        <li>Operating agreements</li>
+                    </ul>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">Capital</div>
+                    <h3 class="service-title">Funding & Investment</h3>
+                    <p class="service-description">
+                        Legal support for fundraising and investment rounds.
+                    </p>
+                    <ul class="service-features">
+                        <li>Term sheet review</li>
+                        <li>SAFE agreements</li>
+                        <li>Due diligence</li>
+                    </ul>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">IP</div>
+                    <h3 class="service-title">Intellectual Property</h3>
+                    <p class="service-description">
+                        Protect your innovations and creative works.
+                    </p>
+                    <ul class="service-features">
+                        <li>Patent guidance</li>
+                        <li>Trademark filing</li>
+                        <li>Copyright protection</li>
+                    </ul>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">Docs</div>
+                    <h3 class="service-title">Contracts & Agreements</h3>
+                    <p class="service-description">
+                        Draft and review essential business contracts.
+                    </p>
+                    <ul class="service-features">
+                        <li>Employment agreements</li>
+                        <li>Vendor contracts</li>
+                        <li>NDAs</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="contact">
+        <div class="container">
+            <div class="contact-content">
+                <div class="contact-info">
+                    <h2 class="contact-title">Ready to Get Started?</h2>
+                    <p class="contact-description">
+                        Join thousands of startups that trust AI Legal Copilot for their legal needs.
+                    </p>
+                    <div class="contact-features">
+                        <div class="contact-feature">
+                            <span class="feature-icon">✓</span>
+                            <span>Free initial consultation</span>
+                        </div>
+                        <div class="contact-feature">
+                            <span class="feature-icon">✓</span>
+                            <span>No long-term commitments</span>
+                        </div>
+                        <div class="contact-feature">
+                            <span class="feature-icon">✓</span>
+                            <span>24/7 AI assistance</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="contact-cta">
+                    <a href="chatbot.html" class="contact-button">
+                        <span class="button-text">Start Your Legal Journey</span>
+                        <div class="button-icon" aria-hidden="true">→</div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-logo">
+                    <div class="logo-icon" aria-hidden="true">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 3L4 8V16L12 21L20 16V8L12 3Z" stroke="currentColor" stroke-width="1.5"
+                                stroke-linejoin="round" />
+                            <path d="M8 12H16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                            <path d="M10 10L8 12L10 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                                stroke-linejoin="round" />
+                            <path d="M14 10L16 12L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                                stroke-linejoin="round" />
+                        </svg>
+                    </div>
+                    <span class="logo-text">AI Legal Copilot</span>
+                </div>
+                <div class="footer-links">
+                    <a href="#privacy" class="footer-link">Privacy Policy</a>
+                    <a href="#terms" class="footer-link">Terms of Service</a>
+                    <a href="#contact" class="footer-link">Contact</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 AI Legal Copilot. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js/dist/umd/supabase.min.js"></script>
+    <script>
+        window.SUPABASE_URL = "https://zwhajltdlbvyntwhcshe.supabase.co";
+        window.SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp3aGFqbHRkbGJ2eW50d2hjc2hlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTgxOTk5MzMsImV4cCI6MjA3Mzc3NTkzM30.RaHYoq1JLhgN9zxUF9qpvfo1gLCAEYrIeUGeb72U77Y";
+    </script>
+    <script>
+        // Profile dropdown and auth handler
+        document.addEventListener('DOMContentLoaded', async function () {
+            const { createClient } = supabase;
+            const supabaseClient = createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+
+            const authNavButton = document.getElementById('auth-nav-button');
+            const userProfileNav = document.getElementById('user-profile-nav');
+            const profileTrigger = document.getElementById('profile-trigger');
+            const profileMenu = document.getElementById('profile-menu');
+            const logoutButton = document.getElementById('logout-button');
+            const profileName = document.getElementById('profile-name');
+            const profileAvatar = document.getElementById('profile-avatar');
+
+            // Check if user is logged in
+            async function checkUserSession() {
+                const token = localStorage.getItem('supabase_access_token');
+                if (!token) return null;
+
+                try {
+                    const { data: { user }, error } = await supabaseClient.auth.getUser(token);
+                    if (error || !user) return null;
+                    return user;
+                } catch (e) {
+                    return null;
+                }
+            }
+
+            // Update UI based on auth status
+            const user = await checkUserSession();
+            if (user) {
+                // User is logged in - show profile dropdown
+                if (authNavButton) authNavButton.style.display = 'none';
+                if (userProfileNav) userProfileNav.style.display = 'inline-block';
+
+                // Set user name and avatar
+                const displayName = user.user_metadata?.full_name || user.email || 'User';
+                const initials = displayName.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
+
+                if (profileName) profileName.textContent = displayName.split(' ')[0];
+                if (profileAvatar) profileAvatar.textContent = initials;
+            } else {
+                // User is not logged in - show auth button
+                if (authNavButton) authNavButton.style.display = 'inline-block';
+                if (userProfileNav) userProfileNav.style.display = 'none';
+            }
+
+            // Toggle profile dropdown
+            if (profileTrigger) {
+                profileTrigger.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    userProfileNav.classList.toggle('active');
+                });
+            }
+
+            // Close dropdown when clicking outside
+            document.addEventListener('click', function () {
+                if (userProfileNav) userProfileNav.classList.remove('active');
+            });
+
+            // Logout handler
+            if (logoutButton) {
+                logoutButton.addEventListener('click', async function () {
+                    try {
+                        await supabaseClient.auth.signOut();
+                        localStorage.removeItem('supabase_access_token');
+                        window.location.reload();
+                    } catch (error) {
+                        console.error('Logout error:', error);
+                        localStorage.removeItem('supabase_access_token');
+                        window.location.reload();
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+
+</html>

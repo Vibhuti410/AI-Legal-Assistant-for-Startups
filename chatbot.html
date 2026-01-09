@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AI Legal Assistant - Get instant legal guidance for your startup">
+    <title>AI Legal Assistant - Chat</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚖️</text></svg>">
+    
+    <!-- Supabase + n8n config -->
+    <script>
+      window.SUPABASE_URL = "https://zwhajltdlbvyntwhcshe.supabase.co";
+      window.SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp3aGFqbHRkbGJ2eW50d2hjc2hlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTgxOTk5MzMsImV4cCI6MjA3Mzc3NTkzM30.RaHYoq1JLhgN9zxUF9qpvfo1gLCAEYrIeUGeb72U77Y";
+      
+      // n8n webhook endpoints
+      window.N8N_CHAT_WEBHOOK = "http://localhost:5678/webhook/40ffff54-5a43-4d9c-9f2f-5b1a63d138b2";
+      window.N8N_UPLOAD_WEBHOOK = "http://localhost:5678/webhook/upload";
+      window.N8N_CONVERSATIONS_WEBHOOK = "http://localhost:5678/webhook/conversations";
+      window.N8N_HANDOFF_WEBHOOK = "http://localhost:5678/webhook/handoff";
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js/dist/umd/supabase.min.js"></script>
+</head>
+<body class="chatbot-page">
+    <!-- Top Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <a href="index.html" style="text-decoration: none; color: inherit; display: flex; align-items: center; gap: var(--spacing-3);">
+                    <div class="logo-icon" aria-hidden="true">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 3L4 8V16L12 21L20 16V8L12 3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                            <path d="M8 12H16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                            <path d="M10 10L8 12L10 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M14 10L16 12L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <span class="logo-text">AI Legal Copilot</span>
+                </a>
+            </div>
+            <div class="nav-menu">
+                <a href="index.html" class="nav-link">← Back to Home</a>
+                <div id="user-profile-nav" class="user-profile-dropdown" style="display: none;">
+                    <button class="profile-trigger" id="profile-trigger" aria-label="User profile menu">
+                        <span class="profile-avatar" id="profile-avatar">U</span>
+                        <span class="profile-name" id="profile-name">User</span>
+                        <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
+                            <path d="M6 9L1 4h10z"/>
+                        </svg>
+                    </button>
+                    <div class="profile-menu" id="profile-menu">
+                        <a href="#settings" class="profile-menu-item">Settings</a>
+                        <button id="logout-button" class="profile-menu-item logout">Logout</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Chat Interface -->
+    <div class="chatgpt-shell">
+        <!-- Left Sidebar -->
+        <aside class="chat-sidebar" id="chat-sidebar" aria-label="Conversation sidebar">
+            <div class="sidebar-top">
+                <button id="btn-new-chat" class="sidebar-new" aria-label="Start new conversation">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 5v14M5 12h14"/>
+                    </svg>
+                    New Chat
+                </button>
+                <button id="btn-collapse-sidebar" class="sidebar-collapse" aria-label="Collapse sidebar" title="Collapse">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M15 18l-6-6 6-6"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <div class="sidebar-search">
+                <input type="search" id="sidebar-search-input" placeholder="Search conversations..." aria-label="Search conversations">
+            </div>
+            
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">Recent</div>
+                <ul id="chat-list" class="chat-list" role="list"></ul>
+            </div>
+            
+            <div class="sidebar-footer">
+                <a href="index.html" class="sidebar-link">Home</a>
+                <button id="sidebar-clear" class="sidebar-link danger">Clear all</button>
+            </div>
+        </aside>
+
+        <!-- Main Chat Area -->
+        <div class="chat-main">
+            <!-- Chat Header -->
+            <div class="chatbot-header">
+                <div class="chatbot-title">
+                    <div class="chatbot-icon" aria-hidden="true">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 3L4 8V16L12 21L20 16V8L12 3Z" stroke="#0A1F44" stroke-width="1.5" stroke-linejoin="round"/>
+                            <path d="M8 12H16" stroke="#0A1F44" stroke-width="1.5" stroke-linecap="round"/>
+                            <path d="M10 10L8 12L10 14" stroke="#0A1F44" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M14 10L16 12L14 14" stroke="#0A1F44" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <div class="chatbot-info">
+                        <div class="title-row">
+                            <h1 id="conversation-title">AI Legal Assistant</h1>
+                            <span class="status-pill" aria-label="Assistant status">
+                                <span class="dot"></span>Online
+                            </span>
+                        </div>
+                        <p>Your intelligent legal advisor for startup guidance</p>
+                    </div>
+                </div>
+                <div class="header-toolbar">
+                    <button id="dark-toggle" class="toolbar-btn" title="Toggle theme" aria-label="Toggle dark mode"><span>Theme</span></button>
+                    <button id="settings-btn" class="toolbar-btn" title="Settings" aria-label="Open settings"><span>Settings</span></button>
+                    <button id="rename-chat" class="toolbar-btn" title="Rename conversation" aria-label="Rename conversation"><span>Rename</span></button>
+                    <button id="export-pdf" class="toolbar-btn" title="Export conversation as PDF" aria-label="Export PDF">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M14 2H6C5.46957 2 4.96086 2.21071 4.58579 2.58579C4.21071 2.96086 4 3.46957 4 4V20C4 20.5304 4.21071 21.0391 4.58579 21.4142C4.96086 21.7893 5.46957 22 6 22H18C18.5304 22 19.0391 21.7893 19.4142 21.4142C19.7893 21.0391 20 20.5304 20 20V8L14 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <polyline points="14,2 14,8 20,8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <line x1="16" y1="13" x2="8" y2="13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <line x1="16" y1="17" x2="8" y2="17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <span>Export</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Messages Area -->
+            <div class="chatbot-messages" id="chatbot-messages" role="log" aria-live="polite" aria-label="Chat messages">
+                <!-- Messages will be inserted here -->
+            </div>
+
+            <!-- Input Area -->
+            <div class="chatbot-input-container">
+                <div class="chatbot-input">
+                    <button id="file-upload" class="input-action-btn" title="Attach document" aria-label="Attach file">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H7a4 4 0 0 1-4-4V9a4 4 0 0 1 4-4h10l4 4v2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M13 16l3-3-3-3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M8 13h8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                    <textarea 
+                        id="chatbot-textarea" 
+                        placeholder="Ask me anything about startup law..." 
+                        rows="1" 
+                        autocomplete="off" 
+                        aria-label="Type your message"
+                        style="resize:none"></textarea>
+                    <button id="chatbot-send" disabled aria-label="Send message">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M22 2L11 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M22 2L15 22L11 13L2 9L22 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="input-hint">
+                    Press Enter to send • Shift+Enter for new line • Ctrl/Cmd+K for new chat
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loading-overlay" role="status" aria-live="polite">
+        <div class="loading-spinner">
+            <div class="spinner"></div>
+            <p>Connecting to AI Legal Assistant...</p>
+        </div>
+    </div>
+
+    <!-- File Upload Input (Hidden) -->
+    <input type="file" id="file-input" multiple accept=".pdf,.doc,.docx,.txt" style="display: none;">
+
+    <!-- jsPDF library for PDF generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="chatbot.js"></script>
+</body>
+</html>
+
